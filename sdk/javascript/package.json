@@ -1,0 +1,28 @@
+{
+  "name": "sentinel-sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency error reporting SDK for the Sentinel server.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./browser": "./dist/browser.mjs",
+    "./node":    "./dist/node.mjs"
+  },
+  "files": ["dist", "src", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.10",
+    "typescript": "5.5.3"
+  }
+}

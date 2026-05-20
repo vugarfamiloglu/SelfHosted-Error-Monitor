@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sentinel SDK · browser example</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; }
+      button { margin-right: 8px; padding: 8px 14px; cursor: pointer; }
+      pre { background: #f4f4f5; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Sentinel SDK example</h1>
+    <p>Open your browser console and click the buttons to trigger errors. Then check the Sentinel dashboard at <a href="http://localhost:3000/issues">http://localhost:3000/issues</a>.</p>
+
+    <button id="b1">Throw TypeError</button>
+    <button id="b2">Reject a promise</button>
+    <button id="b3">Manual captureException</button>
+    <button id="b4">Manual captureMessage</button>
+
+    <h2>SDK init</h2>
+    <pre id="snippet"></pre>
+
+    <!--
+      In real use, you'd bundle sentinel-sdk with your app (Vite, webpack, etc.)
+      and `import { init, captureException } from 'sentinel-sdk'`. For this
+      standalone HTML example we use an ES-module import map to keep things simple.
+    -->
+    <script type="module">
+      // Update the DSN below with the public key from your Sentinel project.
+      import { init, captureException, captureMessage, setUser, addBreadcrumb }
+        from '../dist/index.mjs';
+
+      const DSN = 'http://localhost:9000/api/ingest/REPLACE_WITH_YOUR_PUBLIC_KEY';
+      init({
+        dsn: DSN,
+        release: 'browser-example@1.0.0',
+        environment: 'demo',
+      });
+      setUser({ id: 'demo-user', email: 'demo@example.com' });
+
+      document.getElementById('snippet').textContent =
+        `init({ dsn: '${DSN}', release: 'browser-example@1.0.0' });`;
+
+      document.getElementById('b1').onclick = () => {
+        const user = null;
+        // intentional null deref so we get a real TypeError with a stack
+        console.log(user.name);
+      };
+      document.getElementById('b2').onclick = () => {
+        Promise.reject(new Error('background task blew up'));
+      };
+      document.getElementById('b3').onclick = () => {
+        try {
+          JSON.parse('{ this is not json');
+        } catch (err) {
+          addBreadcrumb({ type: 'user', category: 'click', message: 'b3 clicked' });
+          captureException(err);
+        }
+      };
+      document.getElementById('b4').onclick = () => {
+        captureMessage('Heads up: deprecated API in use', 'warning');
+      };
+    </script>
+  </body>
+</html>

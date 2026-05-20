@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinel-backend
+    ports:
+      - "9000:9000"
+    environment:
+      - PORT=9000
+      - DATABASE_PATH=/data/sentinel.db
+      - JWT_SECRET=${JWT_SECRET:-replace-me-in-production-with-a-long-random-string}
+      - JWT_TTL_HOURS=168
+      - ALLOWED_ORIGINS=http://localhost:3000
+      - ALLOW_REGISTRATION=true
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-Sentinel <noreply@sentinel.local>}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-4-5-20251001}
+      - EVENT_RETENTION_DAYS=30
+    volumes:
+      - sentinel-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sentinel-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:9000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  sentinel-data:
